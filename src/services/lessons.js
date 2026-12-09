@@ -39,6 +39,8 @@ export function updateLesson(db, id, user, today, body) {
 export function deleteLesson(db, id, user, today) {
   return writeTransaction(db, async (tx) => {
     await requireLesson(tx, id, user, today, { writable: true });
+    const mark = await tx.attendance.findFirst({ where: { lessonId: id }, select: { id: true } });
+    if (mark) throw new HttpError(409, 'Запись используется в журнале');
     await tx.lesson.delete({ where: { id } });
     return { id, deleted: true };
   });
